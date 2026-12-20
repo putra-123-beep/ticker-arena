@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticker Arena — 60-Second Market Duel on Solana + MagicBlock VRF</title>
+<meta name="description" content="Play the market in 60 seconds. Trade six tickers against rival bots while MagicBlock VRF fires unforeseeable market shocks on Solana devnet.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◈</span> Ticker Arena</div>
+  <div class="top-actions">
+    <span id="netBadge" class="badge">Solana devnet</span>
+    <button id="walletBtn" class="btn ghost">Connect wallet</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Play the market.<br><span class="accent">60 seconds. One unforeseeable shock.</span></h1>
+  <p>Start with 10,000 play-USDC, trade six tickers against three rival bots, and brace for
+     market shocks fired by <strong>MagicBlock VRF</strong> — verifiable randomness no player
+     (and no house) can predict or forge. Best score settles on Solana devnet.</p>
+  <div class="hero-cta">
+    <button id="startBtn" class="btn primary big">▶ Start round</button>
+    <span id="roundInfo" class="muted">No wallet needed to play. Connect one to fire real VRF shocks and settle your score on-chain.</span>
+  </div>
+</section>
+
+<main class="grid">
+  <section class="card market">
+    <div class="card-head">
+      <h2 id="chartTitle">WIZ · Wizardio</h2>
+      <div class="timer-wrap"><span id="timer">60.0</span><small>s left</small></div>
+    </div>
+    <canvas id="chart" width="720" height="260"></canvas>
+    <div id="news" class="news">Market open. Pick a ticker, size your trade, beat the bots.</div>
+    <div id="assets" class="assets"></div>
+  </section>
+
+  <aside class="card trade">
+    <h2>Trade <span id="tradeSym" class="accent">WIZ</span></h2>
+    <div class="amounts" id="amounts">
+      <button data-amt="100">$100</button>
+      <button data-amt="500" class="sel">$500</button>
+      <button data-amt="1000">$1,000</button>
+      <button data-amt="2500">$2,500</button>
+      <button data-amt="max">MAX</button>
+    </div>
+    <div class="buy-sell">
+      <button id="buyBtn" class="btn buy">BUY</button>
+      <button id="sellBtn" class="btn sell">SELL</button>
+    </div>
+    <button id="shockBtn" class="btn shock">⚡ Fire VRF shock</button>
+    <p id="shockMode" class="muted small">Demo randomness (connect wallet for on-chain MagicBlock VRF).</p>
+
+    <dl class="stats">
+      <div><dt>Equity</dt><dd id="equity">$10,000</dd></div>
+      <div><dt>Cash</dt><dd id="cash">$10,000</dd></div>
+      <div><dt>Return</dt><dd id="ret">0.0%</dd></div>
+      <div><dt>Trades</dt><dd id="trades">0</dd></div>
+    </dl>
+
+    <h3>Rival bots</h3>
+    <ol id="bots" class="bots"></ol>
+
+    <h3>Your positions</h3>
+    <ul id="positions" class="positions"><li class="muted">Flat. No positions yet.</li></ul>
+  </aside>
+
+  <section class="card magic">
+    <h2>MagicBlock live check</h2>
+    <p class="muted small">Real probes from your browser: Solana base layer vs MagicBlock
+       Ephemeral Rollup endpoints, plus the VRF oracle queue delegation status via the Magic Router.</p>
+    <table class="probe">
+      <thead><tr><th>Endpoint</th><th>Slot</th><th>Latency</th><th>Status</th></tr></thead>
+      <tbody id="probeBody"><tr><td colspan="4" class="muted">Probing…</td></tr></tbody>
+    </table>
+    <p id="vrfStatus" class="small">VRF queue: checking…</p>
+    <p class="small muted">Program (devnet):
+      <a id="programLink" href="#" target="_blank" rel="noopener">FkHbqwLRXZh6Rz36NMuTnAuLDoJY2BnHBNfFR9CDN1ev</a></p>
+    <p id="chainLog" class="small"></p>
+  </section>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Trade instantly.</strong> Prices tick every 250&nbsp;ms in the client — the feel
+          Ephemeral Rollups give on-chain apps: no waiting on 400&nbsp;ms slots to play.</li>
+      <li><strong>Shock you can't fake.</strong> “Fire VRF shock” calls our Anchor program, which
+          CPIs into MagicBlock's VRF program. The oracle answers through a signed callback that
+          only the VRF identity can invoke; asset, direction and magnitude (3–14%) are derived
+          from the verified bytes with rules shared byte-for-byte between Rust and JS.</li>
+      <li><strong>Settle on Solana.</strong> Your arena PDA records rounds played and best score,
+          so a leaderboard entry is a transaction anyone can audit — not a screenshot.</li>
+    </ol>
+    <h3>Local leaderboard</h3>
+    <ol id="leaderboard" class="bots"><li class="muted">Finish a round to set a score.</li></ol>
+  </section>
+</main>
+
+<footer class="muted small">
+  Built for MagicBlock Solana Blitz v11 · “Play the Market” · Play-money game, devnet only, no real assets.
+  Source: <a href="https://github.com/putra-123-beep/ticker-arena" target="_blank" rel="noopener">github.com/putra-123-beep/ticker-arena</a>
+</footer>
+
+<div id="resultModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div id="grade" class="grade">B</div>
+    <h2 id="resultTitle">Round over</h2>
+    <p id="resultText"></p>
+    <div class="hero-cta">
+      <button id="againBtn" class="btn primary">Play again</button>
+      <button id="settleBtn" class="btn ghost">Settle score on devnet</button>
+    </div>
+    <p id="settleStatus" class="small muted"></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/@solana/web3.js@1.98.4/lib/index.iife.min.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

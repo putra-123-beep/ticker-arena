@@ -1,0 +1,13 @@
+{
+  "name": "ticker-arena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "60-second market duel with MagicBlock VRF shocks on Solana devnet",
+  "scripts": {
+    "test": "node --test tests/engine.test.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4"
+  }
+}

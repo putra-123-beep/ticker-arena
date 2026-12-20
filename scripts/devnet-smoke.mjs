@@ -6,10 +6,10 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
   Connection, Keypair, PublicKey, SystemProgram,
-  Transaction, TransactionInstruction, sendAndConfirmTransaction,
+  Transaction, TransactionInstruction,
 } from "@solana/web3.js";
 
-const PROGRAM_ID = new PublicKey("FkHbqwLRXZh6Rz36NMuTnAuLDoJY2BnHBNfFR9CDN1ev");
+const PROGRAM_ID = new PublicKey("CP1Pfe71wboM1BBwhx9YFb5PhmCz4zhZEGWRVf1QfbCZ");
 const VRF_PROGRAM = new PublicKey("Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz");
 const ORACLE_QUEUE = new PublicKey("Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh");
 const SLOT_HASHES = new PublicKey("SysvarS1otHashes111111111111111111111111111");
@@ -44,6 +44,21 @@ async function readArena() {
   };
 }
 
+async function sendAndPoll(tx) {
+  tx.feePayer = payer.publicKey;
+  tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
+  tx.sign(payer);
+  const signature = await conn.sendRawTransaction(tx.serialize());
+  for (let i = 0; i < 60; i++) {
+    const st = (await conn.getSignatureStatuses([signature])).value[0];
+    if (st && st.err) throw new Error(JSON.stringify(st.err));
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized"))
+      return signature;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error("tx not confirmed in 60s: " + signature);
+}
+
 const ixs = [];
 let before = await readArena();
 if (!before) {
@@ -72,7 +87,7 @@ ixs.push(new TransactionInstruction({
   ],
   data: Buffer.concat([disc("request_shock"), Buffer.from([seed])]),
 }));
-const sig = await sendAndConfirmTransaction(conn, new Transaction().add(...ixs), [payer]);
+const sig = await sendAndPoll(new Transaction().add(...ixs));
 console.log("request_shock tx", `https://explorer.solana.com/tx/${sig}?cluster=devnet`);
 
 const target = before.shockCount + 1;
@@ -91,7 +106,7 @@ console.log("VRF callback landed:", after);
 const settleData = Buffer.alloc(16);
 disc("settle_round").copy(settleData, 0);
 settleData.writeBigUInt64LE(12345n, 8);
-const sig2 = await sendAndConfirmTransaction(conn, new Transaction().add(
+const sig2 = await sendAndPoll(new Transaction().add(
   new TransactionInstruction({
     programId: PROGRAM_ID,
     keys: [

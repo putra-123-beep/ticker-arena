@@ -8,7 +8,7 @@
   };
   var fmtPx = function (n) { return n >= 100 ? n.toFixed(1) : n.toFixed(2); };
 
-  var PROGRAM_ID = "FkHbqwLRXZh6Rz36NMuTnAuLDoJY2BnHBNfFR9CDN1ev";
+  var PROGRAM_ID = "CP1Pfe71wboM1BBwhx9YFb5PhmCz4zhZEGWRVf1QfbCZ";
   var VRF_PROGRAM = "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz";
   var ORACLE_QUEUE = "Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh"; // DEFAULT_QUEUE (devnet)
   var BASE_RPC = "https://rpc.magicblock.app/devnet";
@@ -335,7 +335,13 @@
     tx.feePayer = wallet.pubkey;
     tx.recentBlockhash = (await conn.getLatestBlockhash()).blockhash;
     var sent = await wallet.provider.signAndSendTransaction(tx);
-    await conn.confirmTransaction(sent.signature, "confirmed");
+    for (var i = 0; i < 60; i++) {
+      var st = (await conn.getSignatureStatuses([sent.signature])).value[0];
+      if (st && st.err) throw new Error(JSON.stringify(st.err));
+      if (st && (st.confirmationStatus === "confirmed" ||
+                 st.confirmationStatus === "finalized")) break;
+      await new Promise(function (r) { setTimeout(r, 1000); });
+    }
     return sent.signature;
   }
 

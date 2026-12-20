@@ -8,7 +8,7 @@ use ephemeral_rollups_sdk::{
     },
 };
 
-declare_id!("FkHbqwLRXZh6Rz36NMuTnAuLDoJY2BnHBNfFR9CDN1ev");
+declare_id!("CP1Pfe71wboM1BBwhx9YFb5PhmCz4zhZEGWRVf1QfbCZ");
 
 pub const ARENA: &[u8] = b"arena";
 pub const ASSET_COUNT: u8 = 6;

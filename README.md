@@ -8,7 +8,7 @@ and no house can predict or forge. Your best score settles into an on-chain aren
 on Solana devnet, so a leaderboard entry is a transaction anyone can audit.
 
 **Play:** https://putra-123-beep.github.io/ticker-arena/
-**Program (devnet):** [`FkHbqwLRXZh6Rz36NMuTnAuLDoJY2BnHBNfFR9CDN1ev`](https://explorer.solana.com/address/FkHbqwLRXZh6Rz36NMuTnAuLDoJY2BnHBNfFR9CDN1ev?cluster=devnet)
+**Program (devnet):** [`CP1Pfe71wboM1BBwhx9YFb5PhmCz4zhZEGWRVf1QfbCZ`](https://explorer.solana.com/address/CP1Pfe71wboM1BBwhx9YFb5PhmCz4zhZEGWRVf1QfbCZ?cluster=devnet)
 
 No wallet is needed to play. Connect Phantom (devnet) to fire real on-chain VRF shocks
 and settle scores. Play money only — no real assets, ever.
@@ -74,6 +74,17 @@ node scripts/devnet-smoke.mjs <payer-keypair.json>
 
 Dependencies are pinned to the versions in MagicBlock's official examples:
 `anchor-lang 1.0.2`, `ephemeral-rollups-sdk 0.16.2` (features `anchor`, `vrf`).
+
+## On-chain proof (devnet)
+
+- Deploy: [tx 4A374SVx…](https://explorer.solana.com/tx/4A374SVxqjQn8dyJqLiwotW7nUNG8uCFR15sZXgkL3HMRtDszV7cnPkeGsoVEYhXGbpFPmr855EghCP8PzEnHt63?cluster=devnet)
+- `request_shock` → MagicBlock VRF callback landed (shock #2: NOVA +13%):
+  [tx 4BYcvfym…](https://explorer.solana.com/tx/4BYcvfymqyAK2QTKEQkMNdJWadQq8x6qh5dGgAB4qXyehnYqTggjoqCgYU5rYK9bMEYZgAyvRKnEhBH2GrKqpkWJ?cluster=devnet)
+- `settle_round` recorded best score 12,345:
+  [tx Pc2xeKDd…](https://explorer.solana.com/tx/Pc2xeKDdH7yrJPnJZTTGmuLEELzUWpSj4uzBW5xdhESvUgBxAUC65ywojjBzGwTUzMae5GEoyjJwJMWuBVeAsrk?cluster=devnet)
+- Reproduce anytime: `node scripts/devnet-smoke.mjs <devnet-keypair.json>`
+- Devnet rent is fronted by a pooled-rent lease (0tx draft) until 2027-01-03;
+  the binary is verified on-chain against the uploaded SHA-256.
 
 ## Honest scope
 
